@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <meta name="description" content="一個簡潔、好用的靜態 AI 聊天室。">
+  <title>聊聊 AI · 你的靈感對話空間</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="mobile-scrim" id="mobileScrim" hidden></div>
+    <aside class="sidebar" id="sidebar" aria-label="對話列表">
+      <div class="brand-row">
+        <a class="brand" href="./" aria-label="聊聊 AI 首頁">
+          <span class="brand-mark" aria-hidden="true">✦</span>
+          <span>聊聊<span class="brand-ai">AI</span></span>
+        </a>
+        <button class="icon-button sidebar-close" id="closeSidebar" type="button" aria-label="關閉選單">✕</button>
+      </div>
+
+      <button class="new-chat-button" id="newChat" type="button"><span aria-hidden="true">＋</span> 開始新對話</button>
+
+      <div class="sidebar-section-heading">最近的對話</div>
+      <nav class="chat-list" id="chatList" aria-label="最近的對話"></nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-tip"><span aria-hidden="true">✧</span><p>每個好點子，<br>都從一場對話開始。</p></div>
+        <button class="sidebar-settings" id="openSettingsSidebar" type="button"><span aria-hidden="true">⚙</span> 設定與 API 金鑰</button>
+      </div>
+    </aside>
+
+    <main class="main-panel">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button menu-button" id="openSidebar" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="sidebar">☰</button>
+          <div class="model-pill"><span class="model-dot"></span><span id="modelLabel">OpenRouter Free</span><span class="pill-chevron">⌄</span></div>
+        </div>
+        <div class="topbar-actions">
+          <span class="topbar-caption">讓想法，自由展開</span>
+          <button class="icon-button top-settings" id="openSettings" type="button" aria-label="設定">⚙</button>
+        </div>
+      </header>
+
+      <div class="chat-stage" id="chatStage">
+        <section class="welcome" id="welcome" aria-labelledby="welcomeTitle">
+          <div class="hero-orb" aria-hidden="true"><span>✦</span><i class="spark spark-one">✧</i><i class="spark spark-two">✦</i></div>
+          <div class="eyebrow">你的專屬靈感夥伴</div>
+          <h1 id="welcomeTitle">嗨，今天想聊些什麼？</h1>
+          <p class="welcome-copy">從一個小問題開始，讓靈感慢慢長大。<br>寫作、學習、整理思緒，都可以交給我陪你一起完成。</p>
+          <div class="suggestions" aria-label="試試這些話題">
+            <button class="suggestion-card" type="button" data-prompt="幫我規劃一週的學習計畫，先問我學習目標和每天可用的時間。"><span class="suggestion-icon lavender">✎</span><span><strong>規劃學習計畫</strong><small>一步一步，找到自己的節奏</small></span><span class="suggestion-arrow">↗</span></button>
+            <button class="suggestion-card" type="button" data-prompt="幫我發想 5 個有趣的社群貼文主題，先問我品牌和目標讀者。"><span class="suggestion-icon peach">✦</span><span><strong>激發創意點子</strong><small>讓下一個好想法自然出現</small></span><span class="suggestion-arrow">↗</span></button>
+            <button class="suggestion-card" type="button" data-prompt="請幫我把一個複雜的概念說得簡單易懂。先問我想了解哪個主題。"><span class="suggestion-icon mint">◎</span><span><strong>釐清複雜問題</strong><small>把難題拆成清楚的小步驟</small></span><span class="suggestion-arrow">↗</span></button>
+            <button class="suggestion-card" type="button" data-prompt="幫我寫一封語氣親切且專業的電子郵件，先問我收件者與目的。"><span class="suggestion-icon blue">↗</span><span><strong>撰寫文字內容</strong><small>給每一句話剛剛好的溫度</small></span><span class="suggestion-arrow">↗</span></button>
+          </div>
+        </section>
+        <div class="messages" id="messages" role="log" aria-live="polite" aria-label="聊天訊息" hidden></div>
+      </div>
+
+      <div class="composer-wrap">
+        <form class="composer" id="composerForm">
+          <label class="sr-only" for="promptInput">輸入訊息</label>
+          <textarea id="promptInput" rows="1" maxlength="12000" placeholder="傳送訊息給聊聊 AI..." enterkeyhint="send"></textarea>
+          <div class="composer-bottom">
+            <span class="composer-hint">Shift + Enter 換行</span>
+            <div class="composer-actions">
+              <button class="stop-button" id="stopButton" type="button" hidden>■ 停止生成</button>
+              <button class="send-button" id="sendButton" type="submit" aria-label="傳送訊息" disabled>↑</button>
+            </div>
+          </div>
+        </form>
+        <p class="footer-note">AI 可能會出錯，重要資訊請再確認。對話只儲存在這台裝置。</p>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="settings-dialog" id="settingsDialog" aria-labelledby="settingsTitle">
+    <form method="dialog" class="dialog-close-form"><button class="icon-button" aria-label="關閉設定">✕</button></form>
+    <div class="dialog-icon" aria-hidden="true">⚙</div>
+    <h2 id="settingsTitle">開始你的 AI 對話</h2>
+    <p class="dialog-description">輸入你自己的 OpenRouter API 金鑰，就能開始聊天。金鑰只在目前分頁使用，重新整理後需再次輸入。</p>
+    <form id="settingsForm">
+      <label for="apiKeyInput">OpenRouter API 金鑰</label>
+      <div class="key-field"><input id="apiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-v1-..." required><button type="button" id="toggleKey" aria-label="顯示金鑰">顯示</button></div>
+      <label for="modelInput">模型名稱</label>
+      <input id="modelInput" type="text" autocomplete="off" spellcheck="false" value="openrouter/free" required>
+      <p class="field-help">預設使用免費模型路由；你也可以填入其他 OpenRouter 模型 ID。</p>
+      <button class="save-button" type="submit">儲存設定並開始聊天 <span>↗</span></button>
+    </form>
+    <p class="dialog-footnote">還沒有金鑰？<a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">前往 OpenRouter 建立</a>。建議為金鑰設定額度上限。</p>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
