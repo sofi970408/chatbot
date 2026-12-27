@@ -1,29 +1,37 @@
 # 聊聊 AI
 
-一個使用原生 HTML、CSS、JavaScript 製作的繁體中文靜態 AI 聊天網站。無需建置工具或伺服器程式，可部署在 GitHub Pages。
+繁體中文 AI 聊天網站。前端是原生 HTML、CSS 和 JavaScript；`functions/api/chat.js` 是 Cloudflare Pages Function，負責從伺服器讀取私密變數並轉送串流回覆。原始碼位於 [sofi970408/chatbot](https://github.com/sofi970408/chatbot)。
 
 ## 功能
 
-- 使用 [OpenRouter Chat Completions API](https://openrouter.ai/docs/quickstart) 取得串流 AI 回覆
-- 預設使用 `openrouter/free`，也可自行指定 OpenRouter 模型 ID
-- 多個對話、對話紀錄儲存在目前瀏覽器、刪除對話、複製回覆
-- 可停止生成、重試失敗的請求、手機與桌面版版面
-- API 金鑰只保留在目前分頁記憶體中，不寫入程式碼或本機儲存空間
+- 串流 AI 回覆、停止生成、錯誤重試與複製回覆
+- 多個對話與瀏覽器本機對話紀錄
+- 桌面及手機版介面
+- OpenRouter 金鑰只存在 Cloudflare Pages 的私密變數，不出現在前端程式碼或 GitHub 儲存庫
+- 網站存取密碼保護 API 代理；瀏覽器只在目前分頁記憶體保留此密碼
 
-## 使用方式
+## 部署到 Cloudflare Pages
 
-1. 開啟 `index.html`，或將本儲存庫部署到 GitHub Pages。
-2. 到 [OpenRouter 金鑰頁面](https://openrouter.ai/settings/keys) 建立自己的金鑰，建議設定額度上限。
-3. 點選「設定與 API 金鑰」，貼上金鑰後即可傳送訊息。
+1. 在 Cloudflare **Workers & Pages** 建立 Pages 專案，選擇 **Import an existing Git repository**，連結 `sofi970408/chatbot`。
+2. 選擇 `main` 作為正式分支。Framework preset 選 **None**，Build command 填 `npm run build`，Build output directory 填 `dist`。
+3. 在專案 **Settings → Variables and Secrets**，為 **Production** 新增兩個 **Secret**：
+   - `OPENROUTER_API_KEY`：從個人保險庫貼入既有 OpenRouter 金鑰。不要填在前端程式、一般環境變數或 GitHub Actions 設定檔。
+   - `CHAT_ACCESS_TOKEN`：另設一組至少 32 個字元的高強度隨機密碼，供網站登入對話使用。請存入密碼管理器，不要提交到 GitHub。
+4. 重新部署正式版，使私密變數生效。開啟 Cloudflare Pages 網址，輸入 `CHAT_ACCESS_TOKEN`，即可聊天。
 
-瀏覽器會直接將請求送往 OpenRouter。請使用自己的金鑰，且不要將金鑰寫入原始碼、提交至 GitHub，或在共用裝置上使用。重新整理頁面後必須重新輸入金鑰。對話紀錄儲存在瀏覽器 `localStorage`，清除網站資料會一併刪除。
+可選擇設定 `OPENROUTER_MODEL`，預設為 `openrouter/free`。建議在 OpenRouter 為金鑰設定使用額度上限。部署前請確認兩個 Secret 均已設定；缺少其中一個時，代理會拒絕請求。
 
-## GitHub Pages
+Cloudflare Pages 的 [Functions 文件](https://developers.cloudflare.com/pages/functions/get-started/)與[私密變數文件](https://developers.cloudflare.com/pages/functions/bindings/)說明了此部署方式。GitHub Pages 只能顯示靜態前端，無法執行 `/api/chat`，因此完整聊天功能需使用 Cloudflare Pages。
 
-在儲存庫的 **Settings → Pages**，選擇 **Deploy from a branch**，來源選 `main` 與 `/ (root)`，即可直接發佈。所有網站檔案位於儲存庫根目錄。
+## 開發與檢查
 
-## 本機預覽
+```bash
+npm test
+npm run build
+```
 
-直接開啟 `index.html` 即可；若瀏覽器對 `file://` 限制較嚴，請用任意靜態檔案伺服器開啟，例如 `python -m http.server 8000`，再前往 `http://localhost:8000`。
+`npm run build` 會將靜態檔案複製到 `dist/`；Cloudflare Pages 會從專案根目錄的 `functions/` 辨識 API 代理。正式金鑰不需要放在本機，也不需要加入測試。
 
-此網站沒有後端。若要提供所有訪客共用的 API 額度，需要另外建立受保護的後端代理與使用量限制。
+## 安全提醒
+
+公開儲存庫中的程式碼不含 OpenRouter 金鑰。網站存取密碼是呼叫代理的憑證，請勿公開分享；若懷疑外洩，請在 Cloudflare 更換 `CHAT_ACCESS_TOKEN`。代理只接受同來源的 JSON POST 請求，限制請求大小和訊息格式。對話紀錄僅存在使用者的瀏覽器，但訊息會傳送到 OpenRouter 及其模型提供者以產生回覆。

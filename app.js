@@ -2,30 +2,24 @@
   'use strict';
 
   const STORAGE_KEY = 'liaoliao-ai-chats-v1';
-  const MODEL_KEY = 'liaoliao-ai-model-v1';
-  const API_URL = 'https://openrouter.ai/api/v1/chat/completions';
-  const DEFAULT_MODEL = 'openrouter/free';
+  const API_URL = '/api/chat';
   const $ = (selector) => document.querySelector(selector);
   const els = {
     sidebar: $('#sidebar'), mobileScrim: $('#mobileScrim'), openSidebar: $('#openSidebar'),
     chatList: $('#chatList'), welcome: $('#welcome'), messages: $('#messages'),
     stage: $('#chatStage'), form: $('#composerForm'), input: $('#promptInput'),
     send: $('#sendButton'), stop: $('#stopButton'), dialog: $('#settingsDialog'),
-    settingsForm: $('#settingsForm'), keyInput: $('#apiKeyInput'), modelInput: $('#modelInput'),
-    modelLabel: $('#modelLabel'), toast: $('#toast')
+    settingsForm: $('#settingsForm'), keyInput: $('#accessTokenInput'), toast: $('#toast')
   };
 
   const state = {
     chats: loadChats(),
     currentId: null,
-    apiKey: '',
-    model: localStorage.getItem(MODEL_KEY) || DEFAULT_MODEL,
+    accessToken: '',
     active: null,
     sendAfterSettings: false
   };
   state.currentId = state.chats[0]?.id || null;
-  els.modelInput.value = state.model;
-  updateModelLabel();
   render();
 
   function id() {
@@ -156,8 +150,6 @@
     els.send.disabled = !els.input.value.trim() || Boolean(state.active);
     els.stop.hidden = !state.active;
   }
-  function updateModelLabel() { els.modelLabel.textContent = state.model === DEFAULT_MODEL ? 'OpenRouter Free' : state.model; }
-
   function showToast(message) {
     els.toast.textContent = message; els.toast.classList.add('show');
     clearTimeout(showToast.timer);
@@ -166,8 +158,7 @@
 
   function openSettings(sendAfter = false) {
     state.sendAfterSettings = sendAfter;
-    els.keyInput.value = state.apiKey;
-    els.modelInput.value = state.model;
+    els.keyInput.value = state.accessToken;
     els.dialog.showModal();
     els.keyInput.focus();
   }
@@ -187,7 +178,7 @@
   async function sendMessage() {
     const prompt = els.input.value.trim();
     if (!prompt || state.active) return;
-    if (!state.apiKey) { openSettings(true); return; }
+    if (!state.accessToken) { openSettings(true); return; }
     let chat = currentChat();
     if (!chat) {
       chat = { id: id(), title: prompt.replace(/\s+/g, ' ').slice(0, 28), updatedAt: Date.now(), messages: [] };
@@ -201,7 +192,7 @@
 
   async function retryMessage(messageId) {
     if (state.active) return;
-    if (!state.apiKey) { openSettings(false); return; }
+    if (!state.accessToken) { openSettings(false); return; }
     const chat = currentChat();
     if (!chat) return;
     chat.messages = chat.messages.filter(message => message.id !== messageId);
@@ -222,8 +213,8 @@
     try {
       const response = await fetch(API_URL, {
         method: 'POST', signal: controller.signal,
-        headers: { 'Authorization': `Bearer ${state.apiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: state.model, messages: context, stream: true })
+        headers: { 'Authorization': `Bearer ${state.accessToken}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: context })
       });
       if (!response.ok) {
         let detail = '';
@@ -247,7 +238,7 @@
         if (!reply.content) chat.messages = chat.messages.filter(message => message.id !== reply.id);
       } else {
         reply.status = 'error';
-        reply.content = `連線失敗：${error.message || '未知錯誤'}\n請確認金鑰、模型與網路連線。`;
+        reply.content = `連線失敗：${error.message || '未知錯誤'}\n請確認網站存取密碼與網路連線。`;
       }
     } finally {
       chat.updatedAt = Date.now();
@@ -306,14 +297,11 @@
     const showing = els.keyInput.type === 'text';
     els.keyInput.type = showing ? 'password' : 'text';
     event.currentTarget.textContent = showing ? '顯示' : '隱藏';
-    event.currentTarget.setAttribute('aria-label', showing ? '顯示金鑰' : '隱藏金鑰');
+    event.currentTarget.setAttribute('aria-label', showing ? '顯示密碼' : '隱藏密碼');
   });
   els.settingsForm.addEventListener('submit', event => {
     event.preventDefault();
-    state.apiKey = els.keyInput.value.trim();
-    state.model = els.modelInput.value.trim() || DEFAULT_MODEL;
-    localStorage.setItem(MODEL_KEY, state.model);
-    updateModelLabel();
+    state.accessToken = els.keyInput.value.trim();
     els.dialog.close();
     showToast('設定已儲存，可以開始聊天了');
     if (state.sendAfterSettings) sendMessage();

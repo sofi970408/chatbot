@@ -29,7 +29,7 @@
 
       <div class="sidebar-bottom">
         <div class="sidebar-tip"><span aria-hidden="true">✧</span><p>每個好點子，<br>都從一場對話開始。</p></div>
-        <button class="sidebar-settings" id="openSettingsSidebar" type="button"><span aria-hidden="true">⚙</span> 設定與 API 金鑰</button>
+        <button class="sidebar-settings" id="openSettingsSidebar" type="button"><span aria-hidden="true">⚙</span> 連線設定</button>
       </div>
     </aside>
 
@@ -37,7 +37,7 @@
       <header class="topbar">
         <div class="topbar-left">
           <button class="icon-button menu-button" id="openSidebar" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="sidebar">☰</button>
-          <div class="model-pill"><span class="model-dot"></span><span id="modelLabel">OpenRouter Free</span><span class="pill-chevron">⌄</span></div>
+          <div class="model-pill"><span class="model-dot"></span><span>OpenRouter Free</span></div>
         </div>
         <div class="topbar-actions">
           <span class="topbar-caption">讓想法，自由展開</span>
@@ -73,7 +73,7 @@
             </div>
           </div>
         </form>
-        <p class="footer-note">AI 可能會出錯，重要資訊請再確認。對話只儲存在這台裝置。</p>
+        <p class="footer-note">AI 可能會出錯，重要資訊請再確認。對話紀錄只儲存在這台裝置。</p>
       </div>
     </main>
   </div>
@@ -82,16 +82,14 @@
     <form method="dialog" class="dialog-close-form"><button class="icon-button" aria-label="關閉設定">✕</button></form>
     <div class="dialog-icon" aria-hidden="true">⚙</div>
     <h2 id="settingsTitle">開始你的 AI 對話</h2>
-    <p class="dialog-description">輸入你自己的 OpenRouter API 金鑰，就能開始聊天。金鑰只在目前分頁使用，重新整理後需再次輸入。</p>
+    <p class="dialog-description">輸入網站存取密碼即可開始聊天。密碼只在目前分頁使用，重新整理後需再次輸入。</p>
     <form id="settingsForm">
-      <label for="apiKeyInput">OpenRouter API 金鑰</label>
-      <div class="key-field"><input id="apiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-v1-..." required><button type="button" id="toggleKey" aria-label="顯示金鑰">顯示</button></div>
-      <label for="modelInput">模型名稱</label>
-      <input id="modelInput" type="text" autocomplete="off" spellcheck="false" value="openrouter/free" required>
-      <p class="field-help">預設使用免費模型路由；你也可以填入其他 OpenRouter 模型 ID。</p>
+      <label for="accessTokenInput">網站存取密碼</label>
+      <div class="key-field"><input id="accessTokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="請輸入部署時設定的存取密碼" required><button type="button" id="toggleKey" aria-label="顯示密碼">顯示</button></div>
+      <p class="field-help">OpenRouter API 金鑰保存在伺服器的私密變數中，不會傳到瀏覽器。</p>
       <button class="save-button" type="submit">儲存設定並開始聊天 <span>↗</span></button>
     </form>
-    <p class="dialog-footnote">還沒有金鑰？<a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">前往 OpenRouter 建立</a>。建議為金鑰設定額度上限。</p>
+    <p class="dialog-footnote">網站管理者需先完成 Cloudflare Pages 部署與私密變數設定。</p>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
