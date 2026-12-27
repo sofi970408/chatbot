@@ -20,6 +20,9 @@
     sendAfterSettings: false
   };
   state.currentId = state.chats[0]?.id || null;
+  const isLocalFile = location.protocol === 'file:';
+  const isGitHubPages = location.hostname.endsWith('.github.io');
+  $('#deploymentNotice').hidden = !isLocalFile;
   render();
 
   function id() {
@@ -178,6 +181,10 @@
   async function sendMessage() {
     const prompt = els.input.value.trim();
     if (!prompt || state.active) return;
+    if (isLocalFile || isGitHubPages) {
+      showToast('請使用 Cloudflare Pages 部署網址，本機檔案與 GitHub Pages 無法連接聊天後端。');
+      return;
+    }
     if (!state.accessToken) { openSettings(true); return; }
     let chat = currentChat();
     if (!chat) {
@@ -217,6 +224,7 @@
         body: JSON.stringify({ messages: context })
       });
       if (!response.ok) {
+        if (response.status === 404) throw new Error('找不到聊天後端，請使用 Cloudflare Pages 部署網址。');
         let detail = '';
         try { const data = await response.json(); detail = data.error?.message || data.message || ''; } catch { /* no JSON error body */ }
         throw new Error(detail || `請求失敗（HTTP ${response.status}）`);

@@ -23,6 +23,8 @@
 
 Cloudflare Pages 的 [Functions 文件](https://developers.cloudflare.com/pages/functions/get-started/)與[私密變數文件](https://developers.cloudflare.com/pages/functions/bindings/)說明了此部署方式。GitHub Pages 只能顯示靜態前端，無法執行 `/api/chat`，因此完整聊天功能需使用 Cloudflare Pages。
 
+直接以 `file:///.../index.html` 開啟時也只會顯示前端，聊天請求會失敗；請使用部署後的 Cloudflare Pages 網址。
+
 ## 開發與檢查
 
 ```bash
